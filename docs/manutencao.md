@@ -4,7 +4,8 @@
 - Atualize pelo menos uma vez por semana. Muito tempo sem atualizar é o que mais quebra no Arch.
 - Use Configurações > Sistema > Update (ou `yay -Syu`). **Nunca** `pacman -Sy pacote`: atualização
   parcial quebra bibliotecas.
-- O update cria um snapshot do Timeshift e atualiza o `archlinux-keyring` primeiro (a única exceção
+- O update cria um snapshot do Timeshift (ficam os 5 mais novos feitos por ele; os feitos à mão
+  não são apagados) e atualiza o `archlinux-keyring` primeiro (a única exceção
   ao `-Sy`, porque o `-Syu` vem em seguida). Se avisar **Não reinicie ainda**, um módulo ou a imagem
   de boot falhou: leia `/var/log/pacman.log` e corrija antes de reiniciar.
 - Antes de uma atualização grande, veja as notícias em archlinux.org.
@@ -58,12 +59,48 @@ do `git pull`, `stow atol`. As suas pastas passam para `atol` no primeiro iníci
 | Pacote novo quebrou | A lista de versões de antes está em `~/.local/state/atol/backups/` |
 | Voltar o sistema inteiro | `sudo timeshift --restore` (não mexe no `/home`; sem boot, use o kernel reserva ou o pendrive) |
 
+## Restaurar um snapshot
+
+O snapshot volta `/usr`, `/etc` e `/var` para a data dele. O `/home` não entra. Este passo a passo
+**ainda não foi testado** nesta máquina.
+
+### Antes
+1. Anote o que quebrou e em que update (`/var/log/pacman.log` também volta no tempo).
+2. `sudo timeshift --list` e escolha o snapshot de antes do problema.
+
+### Com o sistema ligando (normal ou pelo `linux-lts`)
+1. `sudo timeshift --restore --snapshot '<nome>'`
+2. Confira o disco de destino e confirme. **Não reinicie** ainda se o Timeshift deixar o terminal
+   aberto: faça o passo "Refazer o boot" abaixo, sem o `arch-chroot`.
+
+### Sem boot (pendrive do Arch)
+1. Ligue pelo pendrive e conecte a rede (`iwctl`, se for Wi-Fi).
+2. `pacman -Sy timeshift`
+3. `lsblk -f` para achar a raiz (ext4) e a partição EFI (vfat).
+4. `timeshift --restore`, escolhendo o snapshot e a raiz como destino.
+5. `mount /dev/<raiz> /mnt && mount /dev/<efi> /mnt/boot && arch-chroot /mnt`
+6. Faça o "Refazer o boot", depois `exit` e `reboot`.
+
+### Refazer o boot
+O kernel fica na partição EFI e pode não combinar com os módulos restaurados. Copie o kernel que
+está junto dos módulos e refaça as imagens (como root):
+
+```sh
+for d in /usr/lib/modules/*/; do
+    [ -f "$d/pkgbase" ] && install -m644 "$d/vmlinuz" "/boot/vmlinuz-$(cat "$d/pkgbase")"
+done
+mkinitcpio -P
+```
+
+### Depois
+`uname -r`, `systemctl --failed`, login e Wi-Fi. Não atualize de novo antes de saber o que quebrou.
+
 ## Rotina
 
 | Quando | O quê |
 |---|---|
 | Semanal | Update; `git push` dos dotfiles |
-| Mensal | Apagar snapshots antigos (`sudo timeshift --delete`), ficando com os 5 últimos |
+| Mensal | Apagar snapshots antigos feitos à mão (`sudo timeshift --delete`) |
 | Mensal | `systemctl --failed`; `journalctl -p err -b`; `coredumpctl list` |
 | Mensal | `pacman -Qtdq` (órfãos); espaço com `df -h` |
 | Trimestral | Restaurar um backup de teste |
