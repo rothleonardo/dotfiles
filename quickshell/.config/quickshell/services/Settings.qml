@@ -247,7 +247,9 @@ Singleton {
         property real screensaverMinutes
         property int lockMinutes
         property int screenOffMinutes
+        // suspendMinutes applies on AC, suspendBatteryMinutes on battery.
         property int suspendMinutes
+        property int suspendBatteryMinutes
     }
 
     SettingsDomain {

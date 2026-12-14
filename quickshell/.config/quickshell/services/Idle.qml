@@ -54,7 +54,7 @@ Singleton {
     IdleTimer {
         id: suspendMonitor
         active: !Caffeine.enabled
-        seconds: Settings.idle.suspendMinutes * 60
+        seconds: (Power.unplugged ? Settings.idle.suspendBatteryMinutes : Settings.idle.suspendMinutes) * 60
         onIsIdleChanged: if (isIdle)
             Session.suspend()
     }

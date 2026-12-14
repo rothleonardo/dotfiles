@@ -2,5 +2,6 @@
     "screensaverMinutes": 2.5,
     "lockMinutes": 5,
     "screenOffMinutes": 7,
-    "suspendMinutes": 0
+    "suspendMinutes": 30,
+    "suspendBatteryMinutes": 15
 }

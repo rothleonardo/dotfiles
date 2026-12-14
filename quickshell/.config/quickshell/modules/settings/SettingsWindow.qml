@@ -128,7 +128,7 @@ Scope {
             ready: true,
             keywords: ["Battery percentage", "Charging", "Time remaining", "Battery health", "Power profile", "Power saver", "Dim before screen off", "Screensaver", "Lock screen", "Screen off", "Automatic suspend", "Lid close", "Power button", "Auto brightness"],
             aliases: ["energia", "bateria", "suspender", "tampa", "protetor de tela"],
-            at: ({"Battery percentage": "Battery", "Charging": "Battery", "Time remaining": "Battery", "Battery health": "Health", "Power saver": "Power profile", "Screen off": "Turn off screen", "Automatic suspend": "Suspend", "Lid close": "Close the lid on battery", "Power button": "Press the power button", "Auto brightness": ["Automatic brightness", "Dim before screen off"]})
+            at: ({"Battery percentage": "Battery", "Charging": "Battery", "Time remaining": "Battery", "Battery health": "Health", "Power saver": "Power profile", "Screen off": "Turn off screen", "Automatic suspend": ["Suspend on battery", "Suspend on AC", "Suspend"], "Lid close": "Close the lid on battery", "Power button": "Press the power button", "Auto brightness": ["Automatic brightness", "Dim before screen off"]})
         },
         {
             id: "notifications",

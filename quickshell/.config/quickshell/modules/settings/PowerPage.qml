@@ -179,7 +179,12 @@ Column {
             settingsKey: "screenOffMinutes"
         }
         MinutesRow {
-            label: I18n.tr("Suspend")
+            visible: Power.hasBattery
+            label: I18n.tr("Suspend on battery")
+            settingsKey: "suspendBatteryMinutes"
+        }
+        MinutesRow {
+            label: Power.hasBattery ? I18n.tr("Suspend on AC") : I18n.tr("Suspend")
             description: I18n.tr("Idle timers pause while a video plays")
             settingsKey: "suspendMinutes"
         }
