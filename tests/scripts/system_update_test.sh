@@ -17,7 +17,7 @@ setup() {
     rm -rf "$dir/bin" "$dir/run" "$dir/cache" "$dir/calls" "$dir/pacman.log"
     bin=$dir/bin
     mkdir -p "$bin" "$dir/run" "$dir/cache"
-    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout wc tail sed sort; do
+    for tool in sh env cat rm sleep grep mkdir dirname flock setsid timeout wc tail sed sort mktemp; do
         ln -s "$(command -v "$tool")" "$bin/$tool"
     done
     stub sudo 'exit ${SUDO_EXIT:-0}'
@@ -155,6 +155,27 @@ rm -f "$dir/parents"
 run "$script"
 check "snapshot before the update" called "^sudo -A timeshift --create --scripted"
 check "one sudo parent, one password" test "$(sort -u "$dir/parents" | wc -l)" = 1
+
+# 7 snapshots from the button and an older one made by hand: the 2 oldest from
+# the button go away.
+setup
+mkdir -p "$dir/etc/timeshift"
+echo '{ "backup_device_uuid" : "abcd" }' >"$dir/etc/timeshift/timeshift.json"
+stub timeshift 'exit 0'
+{
+    echo "0    >  2026-01-01_10-00-00  O     first one, by hand"
+    for day in 1 2 3 4 5 6 7; do
+        echo "$day    >  2026-02-0${day}_10-00-00  O     Before a system update"
+    done
+} >"$dir/list"
+stub sudo 'echo $PPID >>"'"$dir"'/parents"; case "$*" in *"timeshift --list"*) cat "'"$dir"'/list" ;; esac'
+rm -f "$dir/parents"
+run "$script"
+check "oldest snapshot deleted" called "^sudo -A timeshift --delete --snapshot 2026-02-01_10-00-00 --scripted"
+check "second oldest deleted" called "^sudo -A timeshift --delete --snapshot 2026-02-02_10-00-00 --scripted"
+check "only two deleted" test "$(grep -c -- '--delete' "$dir/calls")" = 2
+check "manual snapshot kept" not_called "delete --snapshot 2026-01-01"
+check "pruning needs no other password" test "$(sort -u "$dir/parents" | wc -l)" = 1
 
 setup
 mkdir -p "$dir/etc/timeshift"

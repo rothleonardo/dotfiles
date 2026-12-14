@@ -24,12 +24,30 @@ notify() { notify-send -a "System update" -h boolean:x-atol-show-summary:true "$
 has() { command -v "$1" >/dev/null; }
 safety() { sh "$dir/update-safety.sh" "$@" 9>&-; }
 
+snapshot_note="Before a system update"
+as_root() { SUDO_ASKPASS="$dir/askpass.sh" sudo -A "$@" 9>&-; }
+
+# Deletes all but the 5 newest snapshots taken here: Timeshift never prunes
+# on-demand ones. Snapshots made by hand have another comment and are kept.
+# No pipes around sudo: its parent must stay this shell (see below).
+prune_snapshots() {
+    list=$(mktemp) || return 0
+    if as_root timeshift --list >"$list"; then
+        for name in $(safety old-snapshots "$snapshot_note" <"$list"); do
+            as_root timeshift --delete --snapshot "$name" --scripted || break
+        done
+    fi
+    rm -f "$list"
+}
+
 # A Timeshift snapshot, when Timeshift is set up. sudo runs from this shell, not
 # from a helper script: without a terminal it remembers the password per parent
 # process, and pacman would ask for it again.
 snapshot() {
     safety timeshift || return 0
-    SUDO_ASKPASS="$dir/askpass.sh" sudo -A timeshift --create --scripted --comments "Before a system update" 9>&-
+    as_root timeshift --create --scripted --comments "$snapshot_note" || return 1
+    prune_snapshots
+    return 0
 }
 
 # Fails, with a notification, when a build for the next boot reported errors.

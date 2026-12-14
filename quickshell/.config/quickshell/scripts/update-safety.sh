@@ -6,6 +6,9 @@
 #                               to ~/.local/state/atol/backups/<date>/ (keeps 5)
 #   update-safety.sh timeshift  succeeds when Timeshift is set up (the snapshot
 #                               itself is taken by system-update.sh)
+#   update-safety.sh old-snapshots NOTE
+#                               reads `timeshift --list` and prints the names
+#                               with that comment, except the 5 newest
 #   update-safety.sh mark       prints where the pacman log ends now
 #   update-safety.sh boot MARK  fails and prints the errors when a kernel module
 #                               or boot image build failed after MARK
@@ -51,6 +54,12 @@ timeshift)
     has timeshift &&
         grep -q '"backup_device_uuid" *: *"[^"]' "$etc/timeshift/timeshift.json" 2>/dev/null
     ;;
+old-snapshots)
+    [ -n "${2:-}" ] || exit 2
+    grep -F -- "$2" |
+        grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}' |
+        sort -r | tail -n +6
+    ;;
 mark)
     if [ -r "$paclog" ]; then wc -l <"$paclog"; else echo 0; fi
     ;;
@@ -73,7 +82,7 @@ pacnew)
     find "$etc" \( -name '*.pacnew' -o -name '*.pacsave' \) 2>/dev/null
     ;;
 *)
-    echo "Usage: update-safety.sh space|backup|timeshift|mark|boot|reboot|pacnew" >&2
+    echo "Usage: update-safety.sh space|backup|timeshift|old-snapshots|mark|boot|reboot|pacnew" >&2
     exit 2
     ;;
 esac
