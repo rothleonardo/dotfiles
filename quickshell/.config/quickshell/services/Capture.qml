@@ -175,24 +175,53 @@ Singleton {
         });
         starter.command = ["setsid", "-f", "sh", _record, "run", output, "--"].concat(args);
         starter.restart();
-        if (value("webcam"))
+        if (value("webcam")) {
+            _webcamWanted = true;
+            _webcamTries = 0;
             webcam.running = true;
+        }
     }
 
     // The webcam picture in a corner while recording: it is part of the screen,
     // so it lands in the video. Closed as soon as the recording ends.
+    property bool _webcamWanted: false
+    property int _webcamTries: 0
+    property double _webcamStarted: 0
+    function _closeWebcam() {
+        _webcamWanted = false;
+        webcamRetry.stop();
+        webcam.running = false;
+    }
     Process {
         id: webcam
-        command: ["mpv", "av://v4l2:" + root.value("webcamDevice"), "--profile=low-latency", "--untimed", "--no-audio", "--no-osc", "--no-input-default-bindings", "--really-quiet", "--wayland-app-id=atol-webcam", "--title=atol-webcam", "--autofit=320", "--vf=hflip"]
-        onExited: code => {
-            // 4 is mpv's code for being stopped by a signal.
-            if (code !== 0 && code !== 4 && root.value("webcam"))
-                root._notify(I18n.tr("The webcam did not open"), I18n.tr("The recording continues without it"));
+        // A camera that drops off the USB bus may come back under another
+        // /dev/video number, so a missing device falls back to the by-id path.
+        command: ["sh", "-c", 'd=$1; shift; [ -e "$d" ] || for d in /dev/v4l/by-id/*-video-index0; do break; done; exec mpv "av://v4l2:$d" "$@"', "sh", root.value("webcamDevice"), "--profile=low-latency", "--untimed", "--no-audio", "--no-osc", "--no-input-default-bindings", "--really-quiet", "--wayland-app-id=atol-webcam", "--title=atol-webcam", "--autofit=320", "--vf=hflip"]
+        onStarted: root._webcamStarted = Date.now()
+        // mpv quits when the camera disconnects (a USB reset is enough), so it
+        // is opened again while the recording goes on. A camera that keeps
+        // failing is given up after a few tries.
+        onExited: {
+            if (!root._webcamWanted)
+                return;
+            if (Date.now() - root._webcamStarted > 10000)
+                root._webcamTries = 0;
+            if (root._webcamTries++ < 5) {
+                webcamRetry.start();
+                return;
+            }
+            root._webcamWanted = false;
+            root._notify(I18n.tr("The webcam did not open"), I18n.tr("The recording continues without it"));
         }
+    }
+    Timer {
+        id: webcamRetry
+        interval: 1000
+        onTriggered: webcam.running = root._webcamWanted
     }
     // The recorder never showed up, or ended: no camera left on.
     on_GraceChanged: if (_grace === 0 && !recording)
-        webcam.running = false
+        _closeWebcam()
 
     // A moment for the overlay to leave the screen.
     Timer {
@@ -208,7 +237,7 @@ Singleton {
     }
 
     function stop() {
-        webcam.running = false;
+        _closeWebcam();
         starter.stop();
         if (recording)
             _control("stop");
@@ -248,7 +277,7 @@ Singleton {
         if (_grace > 0)
             _grace--;
         if (_grace === 0)
-            webcam.running = false;
+            _closeWebcam();
         const result = /^result (\d+) (.*)$/.exec(lines[1] ?? "");
         if (result)
             _finished(Number(result[1]), result[2], lines[2] ?? "");
