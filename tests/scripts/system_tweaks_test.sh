@@ -13,14 +13,19 @@ printf '# deny = 3\nsilent\n' >"$faillock"
 cp "$faillock" "$dir/original"
 
 realtek=$dir/etc/modprobe.d/50-atol-rtw88.conf
+sleeper=$dir/etc/systemd/system/atol-rtw88-suspend.service
 ROOT=$dir sh "$script" --apply >/dev/null
 check "no Realtek card: no driver options" not test -e "$realtek"
+check "no Realtek card: no sleep service" not test -e "$sleeper"
 mkdir -p "$dir/sys/module/rtw88_8822ce"
 ROOT=$dir sh "$script" --apply >/dev/null
 check "Realtek card: driver options" grep -q disable_lps_deep=Y "$realtek"
+check "Realtek card: unloaded before sleep" grep -q '^ExecStart=-/usr/bin/modprobe -r rtw88_8822ce$' "$sleeper"
+check "Realtek card: loaded on wake" grep -q '^ExecStop=-/usr/bin/modprobe rtw88_8822ce$' "$sleeper"
 rm -r "$dir/sys"
 ROOT=$dir sh "$script" --revert >/dev/null
 check "revert removes them without the card" not test -e "$realtek"
+check "revert removes the sleep service" not test -e "$sleeper"
 rm -rf "$dir/etc/systemd" "$dir/etc/NetworkManager" "$dir/etc/modprobe.d"
 cp "$dir/original" "$faillock"
 

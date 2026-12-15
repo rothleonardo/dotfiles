@@ -10,6 +10,7 @@ mudaria; `sudo ... --apply` aplica e `--revert` desfaz).
 | Peça | Sintoma | Correção |
 |---|---|---|
 | Wi-Fi Realtek 8822CE | erros do driver `rtw88`, quedas de conexão | desliga a economia de energia profunda do driver |
+| Wi-Fi Realtek 8822CE | a placa não volta depois de suspender | descarrega o driver antes de suspender e recarrega ao acordar |
 | Wi-Fi/Bluetooth MediaTek MT7925 ou AMD RZ717 | Bluetooth some depois de reiniciar, até desligar de vez | descarrega o módulo do Bluetooth ao desligar |
 
 ## Sem suporte: o que fazer à mão

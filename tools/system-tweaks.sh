@@ -93,6 +93,35 @@ options rtw88_pci disable_aspm=Y
 CONF
 fi
 
+# The same card can stay dead after suspend ("Unable to change power state from
+# D3hot to D0"), so its driver is unloaded before sleeping and loaded on wake.
+if [ "$mode" = revert ] || [ -d "${root:-}/sys/module/rtw88_8822ce" ]; then
+    unit=atol-rtw88-suspend.service
+    if [ "$mode" = revert ] && [ -z "$root" ] && [ -e "$etc/systemd/system/$unit" ]; then
+        systemctl disable "$unit"
+    fi
+    file "systemd/system/$unit" 644 "Realtek 8822CE: Wi-Fi comes back after suspend" <<'CONF'
+[Unit]
+Description=Unload the Realtek 8822CE Wi-Fi driver during sleep
+Before=sleep.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=-/usr/bin/modprobe -r rtw88_8822ce
+ExecStop=-/usr/bin/modprobe rtw88_8822ce
+
+[Install]
+WantedBy=sleep.target
+CONF
+    # Enabled, never started here: starting it would drop the Wi-Fi now.
+    if [ "$mode" = apply ] && [ -z "$root" ]; then
+        systemctl daemon-reload
+        systemctl enable "$unit"
+    fi
+fi
+
 # MediaTek MT7925 / AMD RZ717 (Wi-Fi 7 + Bluetooth): after a warm reboot its
 # Bluetooth can stay missing until a full power off. Unloading the driver on
 # the way down avoids it. Adapted from Omarchy (MIT license).
