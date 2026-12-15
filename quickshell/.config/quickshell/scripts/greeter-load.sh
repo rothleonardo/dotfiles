@@ -2,19 +2,19 @@
 # Builds the greeter's HOME from one user's exported folder. Everything is
 # written, so nothing of the previously shown user stays.
 # Usage: greeter-load.sh <user>
-# $HOME must be the greeter's temporary home, marked by .atol-greeter-home:
+# $HOME must be the greeter's temporary home, marked by .rice-greeter-home:
 # without the mark nothing is written, so a stray run never touches the
 # settings of a real account.
-[ -f "$HOME/.atol-greeter-home" ] || {
+[ -f "$HOME/.rice-greeter-home" ] || {
     echo "greeter-load: $HOME is not a greeter home" >&2
     exit 1
 }
-src=${ATOL_GREETER_DIR:-/var/cache/atol-greeter}/$1
+src=${RICE_GREETER_DIR:-/var/cache/rice-greeter}/$1
 case $1 in
 "" | */* | .*) src=/nonexistent ;;
 esac
-atol=$HOME/.config/atol
-mkdir -p "$atol/settings" "$HOME/.cache/matugen" || exit 1
+rice=$HOME/.config/rice
+mkdir -p "$rice/settings" "$HOME/.cache/matugen" || exit 1
 
 # Replaced whole and only when it changed: the shell's file watchers never
 # read half a file.
@@ -35,19 +35,19 @@ take() { # source destination fallback
 }
 
 for domain in appearance bar datetime theme; do
-    take "$src/settings/$domain.json" "$atol/settings/$domain.json" '{}'
+    take "$src/settings/$domain.json" "$rice/settings/$domain.json" '{}'
 done
 language=$(jq -r '.language // ""' "$src/user.json" 2>/dev/null)
-jq -n --arg code "$language" '{code: $code}' | put "$atol/settings/language.json"
+jq -n --arg code "$language" '{code: $code}' | put "$rice/settings/language.json"
 take "$src/colors.json" "$HOME/.cache/matugen/colors.json" null
-take "$src/keyboard.json" "$atol/settings/input.json" '{}'
+take "$src/keyboard.json" "$rice/settings/input.json" '{}'
 
 # A theme the user made is not among the installed ones.
-theme=$(jq -r '"\(.name // "atol")/\(.variant // "dark")"' "$atol/settings/theme.json" 2>/dev/null)
+theme=$(jq -r '"\(.name // "gruvbox")/\(.variant // "dark")"' "$rice/settings/theme.json" 2>/dev/null)
 case $theme in
-*..* | /* | "") theme=atol/dark ;;
+*..* | /* | "") theme=rice/dark ;;
 esac
 if [ -f "$src/theme.json" ]; then
-    mkdir -p "$atol/themes/${theme%/*}"
-    put "$atol/themes/$theme.json" <"$src/theme.json"
+    mkdir -p "$rice/themes/${theme%/*}"
+    put "$rice/themes/$theme.json" <"$src/theme.json"
 fi

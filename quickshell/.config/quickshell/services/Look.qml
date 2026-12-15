@@ -91,7 +91,7 @@ Singleton {
         _remember();
     }
 
-    // Defaults file (~/.config/atol/defaults/appearance.json), for
+    // Defaults file (~/.config/rice/defaults/appearance.json), for
     // "Reset to defaults".
     function resetDefaults() {
         const d = Settings.appearance.defaults;
@@ -101,19 +101,19 @@ Singleton {
     }
 
     // Icon theme directory for a mode: Papirus uses the per-mode folder
-    // color themes (Papirus-Atol-Dark/-Light, scripts/papirus-folders-user.sh)
+    // color themes (Papirus-Rice-Dark/-Light, scripts/papirus-folders-user.sh)
     // once built; any other family "<family>-Dark" when it exists.
     function iconThemeFor(mode) {
         const suffix = mode === "light" ? "-Light" : "-Dark";
         if (iconTheme === "Papirus" && _folderThemesReady)
-            return "Papirus-Atol" + suffix;
+            return "Papirus-Rice" + suffix;
         const variant = iconTheme + suffix;
         return _iconDirs.includes(variant) ? variant : iconTheme;
     }
 
     // Cursor families that follow the mode: [dark suffix, light suffix,
     // suffix of the family name]. Same list in lua/lib/settings.lua.
-    // "Atol" = Atol-Dark/-Light, "Bibata-Modern" = Bibata-Modern-Classic/-Ice,
+    // "Bibata-Modern" = Bibata-Modern-Classic/-Ice,
     // "Bibata-Modern-Right" = Bibata-Modern-Classic-Right/-Ice-Right.
     readonly property var _cursorPairs: [["-Dark", "-Light", ""], ["-Classic", "-Ice", ""], ["-Classic-Right", "-Ice-Right", "-Right"]]
 
@@ -378,8 +378,8 @@ Singleton {
     }
 
     // ---- Papirus folder colors, one per mode ----
-    // scripts/papirus-folders-user.sh builds Papirus-Atol-Dark and
-    // Papirus-Atol-Light in ~/.local/share/icons (links to Papirus' colored
+    // scripts/papirus-folders-user.sh builds Papirus-Rice-Dark and
+    // Papirus-Rice-Light in ~/.local/share/icons (links to Papirus' colored
     // folders, no root); iconThemeFor() picks them for Papirus. Rebuilt live
     // from the draft, like the other appearance previews.
 
@@ -455,15 +455,15 @@ Singleton {
                 }
                 root._iconDirs = dirs;
                 // Families: "Papirus-Dark" folds into "Papirus" when it exists.
-                // Not a choice: Papirus-Atol-* (the folder color themes) and
+                // Not a choice: Papirus-Rice-* (the folder color themes) and
                 // AdwaitaLegacy (Adwaita's fallback for old icon names).
                 root.iconThemes = dirs.filter(n => {
                     const m = n.match(/^(.*)-(Dark|Light|dark|light)$/);
-                    return !(m && dirs.includes(m[1])) && !n.startsWith("Papirus-Atol") && n !== "AdwaitaLegacy";
+                    return !(m && dirs.includes(m[1])) && !n.startsWith("Papirus-Rice") && n !== "AdwaitaLegacy";
                 });
                 root._cursorDirs = cursors;
                 // A family's two themes show once, by the family name
-                // ("Atol", "Bibata-Modern").
+                // ("Rice", "Bibata-Modern").
                 const family = n => {
                     for (const [dark, light, suffix] of root._cursorPairs)
                         for (const end of [dark, light])

@@ -19,7 +19,7 @@ ou reconstrua se for do AUR) assim que houver pacote novo. Até lá, o shell pod
 
 ## Tela de login (greeter)
 
-O greeter usa uma cópia própria do shell em `/usr/share/atol-greeter`.
+O greeter usa uma cópia própria do shell em `/usr/share/rice-greeter`.
 
 - Instalar: `sudo pacman -S greetd`, depois `sudo sh tools/install-greeter.sh` e `qs ipc call greeter sync`.
 - Ativar no boot: `sudo sh tools/install-greeter.sh --enable`.
@@ -29,34 +29,22 @@ O greeter usa uma cópia própria do shell em `/usr/share/atol-greeter`.
   rodar `sudo mkinitcpio -P` (o boot é por UKI; a linha do bootloader não vale).
 - Para esconder a linha do `fsck` no boot e o aviso do watchdog ao desligar:
   `sudo sh tools/quiet-boot.sh` (`--undo` desfaz). Ele guarda uma cópia da
-  imagem anterior em `/boot/EFI/atol-backup/`.
-- Splash de boot (Plymouth): `sudo pacman -S plymouth`, depois
-  `sudo sh tools/install-plymouth.sh` (tema `atol`; outro nome como argumento).
-  `--undo` desliga; rode-o antes de remover o pacote.
-- O tema `atol` fica em `assets/plymouth/atol/` e as imagens saem de
-  `python3 tools/gen-plymouth.py` (precisa do Pillow). Depois de mudar o tema,
-  rodar o instalador de novo.
-- Ver sem reiniciar: `sh tools/greeter/preview.sh` (senha falsa `atol`).
+  imagem anterior em `/boot/EFI/rice-backup/`.
+- Ver sem reiniciar: `sh tools/greeter/preview.sh` (senha falsa `rice`).
 - Se falhar, aparece um login de texto. `Ctrl+Alt+F2` sempre abre um console;
   `sudo sh tools/install-greeter.sh --disable` volta ao login pelo TTY.
-
-## Máquina que ainda tem o nome antigo
-
-Até 2026-12-11 o projeto se chamava `rice`. Antes de puxar a mudança, rode `stow -D rice`; depois
-do `git pull`, `stow atol`. As suas pastas passam para `atol` no primeiro início do shell
-(`scripts/rename-from-rice.sh`).
 
 ## Se algo quebrar
 
 | Sintoma | Primeiro passo |
 |---|---|
 | Barra sumiu | `qs log` para ver o erro; depois `qs kill; qs -d` |
-| Uma configuração ficou estranha | Configurações > Sistema > Restaurar padrões, ou `atol restore <área>` (e `atol undo <área>`) |
+| Uma configuração ficou estranha | Configurações > Sistema > Restaurar padrões, ou `rice restore <área>` (e `rice undo <área>`) |
 | Tela travada sem campo de senha | `Ctrl+Alt+F3`, login, `qs -d` (o shell retoma o lock sozinho) |
 | Hyprland com erro | `hyprctl configerrors` |
 | Mudança nossa quebrou algo | `git log --oneline`, depois `git revert <commit>` |
 | Sistema não sobe | Segunda entrada do menu de boot (`linux-lts`, criada por `tools/backup-kernel.sh`); depois `pacman -U` do pacote antigo em `/var/cache/pacman/pkg` |
-| Pacote novo quebrou | A lista de versões de antes está em `~/.local/state/atol/backups/` |
+| Pacote novo quebrou | A lista de versões de antes está em `~/.local/state/rice/backups/` |
 | Voltar o sistema inteiro | `sudo timeshift --restore` (não mexe no `/home`; sem boot, use o kernel reserva ou o pendrive) |
 
 ## Restaurar um snapshot

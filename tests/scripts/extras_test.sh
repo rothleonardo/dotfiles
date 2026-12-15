@@ -31,15 +31,15 @@ bash "$r" "5; rm" >/dev/null 2>&1
 check "reminder: only digits" test $? -eq 2
 bash "$r" clear
 check "reminder: cleared" test "$(bash "$r" list)" = "[]"
-check "reminder: timers stopped" grep -q 'systemctl --user stop atol-reminder-.*timer' "$LOG"
+check "reminder: timers stopped" grep -q 'systemctl --user stop rice-reminder-.*timer' "$LOG"
 
 # ---- web apps ----
 w=$scripts/webapp.sh
 stub curl 'exit 22'
 bash "$w" add "My Chat" 'example.com/a?x=1&y=%20' >/dev/null
-entry=$XDG_DATA_HOME/applications/atol-webapp-my-chat.desktop
+entry=$XDG_DATA_HOME/applications/rice-webapp-my-chat.desktop
 check "webapp: entry written" test -f "$entry"
-check "webapp: https added" grep -q '^X-Atol-URL=https://example.com/a?x=1&y=%20$' "$entry"
+check "webapp: https added" grep -q '^X-Rice-URL=https://example.com/a?x=1&y=%20$' "$entry"
 check "webapp: percent doubled in Exec" grep -q '^Exec=.*webapp.sh" open "https://example.com/a?x=1&y=%%20"$' "$entry"
 check "webapp: listed" test "$(bash "$w" list | jq -r '.[0].name')" = "My Chat"
 bash "$w" add "x/y" example.com >/dev/null 2>&1
@@ -53,8 +53,8 @@ check "webapp: removing twice fails" test $? -eq 1
 
 # ---- restore defaults ----
 d=$scripts/restore-defaults.sh
-mkdir -p "$XDG_CONFIG_HOME/atol/settings"
-bar=$XDG_CONFIG_HOME/atol/settings/bar.json
+mkdir -p "$XDG_CONFIG_HOME/rice/settings"
+bar=$XDG_CONFIG_HOME/rice/settings/bar.json
 printf '{"height": 40}\n' >"$bar"
 bash "$d" bar
 check "restore: emptied" test "$(cat "$bar")" = "{}"
@@ -69,11 +69,11 @@ check "restore: unknown area refused" test $? -eq 2
 
 # ---- hooks ----
 h=$scripts/hook.sh
-mkdir -p "$XDG_CONFIG_HOME/atol/hooks/theme-set.d"
-echo 'echo "one $1" >>"$LOG"' >"$XDG_CONFIG_HOME/atol/hooks/theme-set"
-echo 'exit 1' >"$XDG_CONFIG_HOME/atol/hooks/theme-set.d/10-fails"
-echo 'echo "two $1" >>"$LOG"' >"$XDG_CONFIG_HOME/atol/hooks/theme-set.d/20-ok"
-echo 'echo sample >>"$LOG"' >"$XDG_CONFIG_HOME/atol/hooks/theme-set.d/x.sample"
+mkdir -p "$XDG_CONFIG_HOME/rice/hooks/theme-set.d"
+echo 'echo "one $1" >>"$LOG"' >"$XDG_CONFIG_HOME/rice/hooks/theme-set"
+echo 'exit 1' >"$XDG_CONFIG_HOME/rice/hooks/theme-set.d/10-fails"
+echo 'echo "two $1" >>"$LOG"' >"$XDG_CONFIG_HOME/rice/hooks/theme-set.d/20-ok"
+echo 'echo sample >>"$LOG"' >"$XDG_CONFIG_HOME/rice/hooks/theme-set.d/x.sample"
 bash "$h" theme-set mocha 2>/dev/null
 check "hook: exits 0 when one fails" test $? -eq 0
 check "hook: the file and the folder run" test "$(grep -cE '^(one|two) mocha$' "$LOG")" = 2
@@ -96,8 +96,8 @@ ffmpeg -loglevel error -f lavfi -i testsrc=size=320x240:rate=10 -t 1 -pix_fmt yu
 bash "$t" "$tmp/clip.mp4" gif 720p >/dev/null
 check "transcode: gif written" test -s "$tmp/clip-720p.gif"
 check "transcode: small video not blown up" test "$(magick identify -format '%h\n' "$tmp/clip-720p.gif" | head -1)" = 240
-mkdir -p "$XDG_CONFIG_HOME/atol/settings"
-printf '{"screenshotDir": "%s"}\n' "$tmp" >"$XDG_CONFIG_HOME/atol/settings/capture.json"
+mkdir -p "$XDG_CONFIG_HOME/rice/settings"
+printf '{"screenshotDir": "%s"}\n' "$tmp" >"$XDG_CONFIG_HOME/rice/settings/capture.json"
 bash "$t" --latest picture jpg high >/dev/null
 check "transcode: latest picture found" test $? -eq 0
 bash "$t" "$tmp/missing.png" jpg >/dev/null 2>&1
@@ -110,15 +110,15 @@ stub slurp 'echo "0,0 10x10"'
 stub grim 'cat "$PICTURE"'
 stub wl-copy 'cat >"$LOG.clip"'
 if command -v qrencode >/dev/null 2>&1; then
-    qrencode -o "$tmp/qr.png" -s 8 "https://example.com/atol"
+    qrencode -o "$tmp/qr.png" -s 8 "https://example.com/rice"
     PICTURE=$tmp/qr.png bash "$c" qr
-    check "qr: decoded to the clipboard" test "$(cat "$LOG.clip")" = "https://example.com/atol"
-    check "qr: content not in a notification" not grep -q 'notify.*example.com/atol' "$LOG"
+    check "qr: decoded to the clipboard" test "$(cat "$LOG.clip")" = "https://example.com/rice"
+    check "qr: content not in a notification" not grep -q 'notify.*example.com/rice' "$LOG"
 fi
-magick -size 700x120 xc:white -fill black -font /usr/share/fonts/inter/InterVariable.ttf -pointsize 56 -gravity center -annotate 0 "Atol reads this" "$tmp/text.png" 2>/dev/null ||
-    magick -size 700x120 xc:white -fill black -pointsize 56 -gravity center -annotate 0 "Atol reads this" "$tmp/text.png"
+magick -size 700x120 xc:white -fill black -font /usr/share/fonts/inter/InterVariable.ttf -pointsize 56 -gravity center -annotate 0 "Rice reads this" "$tmp/text.png" 2>/dev/null ||
+    magick -size 700x120 xc:white -fill black -pointsize 56 -gravity center -annotate 0 "Rice reads this" "$tmp/text.png"
 PICTURE=$tmp/text.png bash "$c" text
-check "ocr: text copied" grep -qi 'atol reads this' "$LOG.clip"
+check "ocr: text copied" grep -qi 'rice reads this' "$LOG.clip"
 magick -size 100x100 xc:white "$tmp/blank.png"
 PICTURE=$tmp/blank.png bash "$c" text
 check "ocr: nothing found" test $? -eq 1

@@ -125,7 +125,7 @@ Singleton {
         readonly property int systemRingWidth: root.s(6)
         readonly property int expandedRadius: root.s(Look.radius * 2.8)
         // Island fill opacity. Below 1 the Hyprland blur behind the layer
-        // shows through (layer rule `atol-bar`: blur + ignore_alpha 0.2, so
+        // shows through (layer rule `rice-bar`: blur + ignore_alpha 0.2, so
         // keep this above 0.2).
         readonly property real backgroundOpacity: Look.opacity
         readonly property int coverSize: root.s(40)
@@ -205,7 +205,7 @@ Singleton {
     }
 
     // Settings window (a floating window; the Hyprland window rule
-    // `atol-settings` floats and centers it at this size).
+    // `rice-settings` floats and centers it at this size).
     readonly property QtObject settings: QtObject {
         readonly property int width: 900
         readonly property int height: 680

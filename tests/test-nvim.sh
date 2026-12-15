@@ -18,6 +18,6 @@ failed=0
 check() { # name pattern
     if grep -qF -- "$2" <<<"$out"; then echo "PASS $1"; else echo "FAIL $1"; failed=1; fi
 }
-check "colorscheme, ANSI colors, keymaps, no error" 'RESULT atol false [<Cmd>write<CR>] []'
+check "colorscheme, ANSI colors, keymaps, no error" 'RESULT rice false [<Cmd>write<CR>] []'
 [ "$failed" = 0 ] || echo "$out"
 exit "$failed"

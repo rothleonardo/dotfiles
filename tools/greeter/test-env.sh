@@ -7,10 +7,10 @@
 set -eu
 user=teste
 packages="gnome-shell gnome-session gnome-control-center"
-cache=/var/cache/atol-greeter/$user
-themes=/usr/share/atol-greeter/atol/themes
+cache=/var/cache/rice-greeter/$user
+themes=/usr/share/rice-greeter/rice/themes
 # Marks the account as made here, so --undo never deletes a real one.
-comment="Atol greeter test"
+comment="Rice greeter test"
 
 die() { echo "$1" >&2; exit 1; }
 ours() { [ "$(getent passwd "$user" | cut -d: -f5)" = "$comment" ]; }
@@ -51,9 +51,9 @@ passwd "$user"
 
 # A light theme and English, so the greeter visibly changes with the user.
 install -d -m 755 -o "$user" -g "$user" "$cache" "$cache/settings"
-printf '{"name":"atol","variant":"light","mode":"light"}\n' >"$cache/settings/theme.json"
+printf '{"name":"gruvbox","variant":"light","mode":"light"}\n' >"$cache/settings/theme.json"
 printf '{"language":"en","name":"Teste"}\n' >"$cache/user.json"
-cp "$themes/atol/light.json" "$cache/theme.json"
+cp "$themes/gruvbox/light.json" "$cache/theme.json"
 chown -R "$user:$user" "$cache"
 chmod -R u=rwX,go=rX "$cache"
 

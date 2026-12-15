@@ -31,7 +31,7 @@ Item {
         check("clock digits", S.bigText("1:")[0], "  ██      ");
         check("unknown characters are skipped", S.bigText("1 PM"), S.bigText("1"));
 
-        const name = S.wordmark("atol shell");
+        const name = S.wordmark("rice shell");
         check("name: seven rows of one width", [name.length, name.every(l => l.length === name[0].length)], [7, true]);
 
         const small = S.compose("██\n▀▀\n", "", "07:05 PM", "Tue");
@@ -39,7 +39,7 @@ Item {
         check("the suffix joins the date", small.cells.filter(c => c.y === small.height - 1).map(c => c.ch).join(""), "PMTue");
 
         const art = Array(20).fill("█".repeat(40)).join("\n");
-        const picture = S.compose(art, "atol shell", "07:05", "quinta-feira");
+        const picture = S.compose(art, "rice shell", "07:05", "quinta-feira");
         check("name beside the mark", picture.cells.some(c => c.y === 10 && c.x > 44), true);
 
         const cols = 150, rows = 40, left = 8, top = 5;

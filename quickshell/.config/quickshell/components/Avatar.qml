@@ -3,7 +3,7 @@ import QtQuick.Effects
 import qs.config
 import qs.services
 
-// Round user picture from `Settings.avatarPath`, or the Atol mark in the
+// Round user picture from `Settings.avatarPath`, or the Rice mark in the
 // theme's accent when there is no picture (the default avatar).
 Item {
     id: root
@@ -24,7 +24,7 @@ Item {
 
         SvgIcon {
             anchors.centerIn: parent
-            name: "atol"
+            name: "user"
             color: Colors.primary
             size: root.size * 0.62
         }

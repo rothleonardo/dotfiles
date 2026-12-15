@@ -1,7 +1,7 @@
 -- ~/.config/hypr/lua/config/keybinds.lua
 -- Every bind goes through lib/binds.lua: B.bind(id, name, category, keys,
 -- dispatcher, opts, meta). The id is how the Settings window refers to a
--- bind (overrides in ~/.config/atol/settings/shortcuts.json), so keep ids stable when editing.
+-- bind (overrides in ~/.config/rice/settings/shortcuts.json), so keep ids stable when editing.
 local vars = require("config.vars")
 local B    = require("lib.binds")
 local WS   = require("lib.workspaces")
@@ -116,7 +116,7 @@ local function pop_window()
     hl.dispatch(hl.dsp.window.bring_to_top())
 end
 -- Also run by the launcher's action (hyprctl eval).
-atol_pop_window = pop_window
+rice_pop_window = pop_window
 B.bind("window.pop", "Pop window out (floating, pinned)", "Windows", mod .. " + O", pop_window, nil,
     run("Pop window out"))
 

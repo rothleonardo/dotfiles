@@ -103,7 +103,7 @@ Singleton {
             _rerenderPending = true;
             return;
         }
-        if (Quickshell.env("ATOL_GREETER") === "1")
+        if (Quickshell.env("RICE_GREETER") === "1")
             return;
         if (!current) {
             console.warn("Wallpaper: no current wallpaper, theme applies on the next change");
@@ -119,7 +119,7 @@ Singleton {
     // so render once when the shell starts and any of them is missing.
     property bool _queried: false
     // The login screen draws its own copy: never seed or render there.
-    readonly property bool _readyToCheck: _queried && Settings.loaded && Quickshell.env("ATOL_GREETER") !== "1"
+    readonly property bool _readyToCheck: _queried && Settings.loaded && Quickshell.env("RICE_GREETER") !== "1"
     on_ReadyToCheckChanged: if (_readyToCheck) {
         if (!current && Settings.wallpaper.defaultImage)
             seeder.running = true;
@@ -182,7 +182,7 @@ Singleton {
     }
 
     function _start(path, targets, testOnly) {
-        // The user's own hooks (~/.config/atol/hooks).
+        // The user's own hooks (~/.config/rice/hooks).
         if (!testOnly)
             Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/hook.sh", "wallpaper-set", path]);
         applying = path;

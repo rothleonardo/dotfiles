@@ -4,7 +4,7 @@
 # Left out, because they act on the live session: tests/manual/ and
 # no_orphans_test.sh (run it too with LIVE=1).
 cd "$(dirname "$0")/.." || exit 1
-logs=$(mktemp -d "${TMPDIR:-/tmp}/atol-tests.XXXXXX") || exit 1
+logs=$(mktemp -d "${TMPDIR:-/tmp}/rice-tests.XXXXXX") || exit 1
 export QML_XHR_ALLOW_FILE_READ=1 QT_FORCE_STDERR_LOGGING=1
 passed=0
 failed=0

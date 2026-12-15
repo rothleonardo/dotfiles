@@ -1,6 +1,6 @@
-"""Generate atol theme files from kitty-themes confs + a few upstream palettes.
+"""Generate rice theme files from kitty-themes confs + a few upstream palettes.
 
-Source of truth for every theme except `atol` (hand-made, not generated).
+Source of truth for every theme except `rice` (hand-made, not generated).
 ANSI colors come from the terminal ports (kitty-themes, or upstream palettes).
 Background, foreground, surfaces, border, shadow and muted text come from each
 theme's official UI palette in tools/theme-ui-tones.json (made by
@@ -10,7 +10,7 @@ background/foreground and listed in the theme file's `derived` key.
 Usage:
   curl -L https://github.com/kovidgoyal/kitty-themes/archive/refs/heads/master.tar.gz | tar xz -C /tmp
   curl -L https://raw.githubusercontent.com/AlexvZyl/nordic.nvim/main/platforms/kitty/nordic.conf -o /tmp/nordic.conf
-  python3 -I tools/gen-themes.py /tmp/kitty-themes-master/themes atol/.config/atol/themes /tmp/nordic.conf
+  python3 -I tools/gen-themes.py /tmp/kitty-themes-master/themes rice/.config/rice/themes /tmp/nordic.conf
 """
 import json
 import re

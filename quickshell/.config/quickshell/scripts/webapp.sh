@@ -7,7 +7,7 @@
 #   webapp.sh open <url>    what the launcher entry runs
 #
 # Adapted from Omarchy (bin/omarchy-webapp-install, MIT license). Only the
-# entries this script wrote (X-Atol-WebApp) are listed or removed. Exit: 0 ok,
+# entries this script wrote (X-Rice-WebApp) are listed or removed. Exit: 0 ok,
 # 1 failed, 2 usage or a bad name/address.
 . "${0%/*}/apps.sh"
 
@@ -20,8 +20,8 @@ fail() {
     exit "${2:-1}"
 }
 slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'; }
-file_of() { printf '%s/atol-webapp-%s.desktop' "$apps" "$(slug "$1")"; }
-ours() { [[ -f $1 ]] && grep -qx 'X-Atol-WebApp=true' "$1"; }
+file_of() { printf '%s/rice-webapp-%s.desktop' "$apps" "$(slug "$1")"; }
+ours() { [[ -f $1 ]] && grep -qx 'X-Rice-WebApp=true' "$1"; }
 
 download() { # url file
     curl -fsSL --max-time 8 --max-filesize 2000000 -o "$2" "$1" 2>/dev/null &&
@@ -80,7 +80,7 @@ add)
     mkdir -p "$apps" "$icons" || fail "cannot write to $apps"
     file=$(file_of "$name")
     [[ ! -e $file ]] || ours "$file" || fail "an entry of that name exists"
-    target=$icons/atol-webapp-$(slug "$name").png
+    target=$icons/rice-webapp-$(slug "$name").png
     icon_name=web-browser
     if [[ -f $icon ]]; then
         cp -- "$icon" "$target" && icon_name=$target
@@ -99,8 +99,8 @@ Exec=$(exec_arg "$(realpath -- "$0")") open $(exec_arg "$url")
 Icon=$icon_name
 Terminal=false
 StartupNotify=true
-X-Atol-WebApp=true
-X-Atol-URL=$url
+X-Rice-WebApp=true
+X-Rice-URL=$url
 DESKTOP
     echo "added $name"
     ;;
@@ -108,15 +108,15 @@ remove)
     file=$(file_of "${2:-}")
     ours "$file" || fail "no such web app: ${2:-}"
     unlink -- "$file"
-    icon=$icons/atol-webapp-$(slug "$2").png
+    icon=$icons/rice-webapp-$(slug "$2").png
     [[ ! -f $icon ]] || unlink -- "$icon"
     echo "removed $2"
     ;;
 list)
-    for file in "$apps"/atol-webapp-*.desktop; do
+    for file in "$apps"/rice-webapp-*.desktop; do
         ours "$file" || continue
         jq -cn --arg name "$(sed -n 's/^Name=//p' "$file" | head -1)" \
-            --arg url "$(sed -n 's/^X-Atol-URL=//p' "$file" | head -1)" '{name: $name, url: $url}'
+            --arg url "$(sed -n 's/^X-Rice-URL=//p' "$file" | head -1)" '{name: $name, url: $url}'
     done | jq -cs 'sort_by(.name | ascii_downcase)'
     ;;
 *) fail "usage: webapp.sh add <name> <url> [icon] | remove <name> | list | open <url>" 2 ;;

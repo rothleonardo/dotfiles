@@ -1,7 +1,7 @@
 .pragma library
 .import "ScreensaverEffects.js" as Effects
 
-// The ASCII screensaver: the Atol mark with its name beside it, the time and
+// The ASCII screensaver: the Rice mark with its name beside it, the time and
 // the date on a character grid, and the frames of the effects that assemble
 // them (ScreensaverEffects.js). Everything is a pure function of its
 // arguments; the "random" part comes from a seed.

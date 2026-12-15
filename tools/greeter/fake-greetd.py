@@ -2,7 +2,7 @@
 """A stand-in for greetd, for the preview and the tests.
 
 Speaks the greetd IPC protocol (4-byte length, then JSON) on the socket given
-as the first argument. The password is the second argument (default "atol").
+as the first argument. The password is the second argument (default "rice").
 Every request is printed as one JSON line, secrets included: never use a real
 password here.
 """
@@ -65,5 +65,5 @@ def serve(path, password, otp):
 
 
 if __name__ == "__main__":
-    serve(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "atol",
+    serve(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "rice",
           sys.argv[3] if len(sys.argv) > 3 else "")

@@ -3,5 +3,5 @@
 vt = 1
 
 [default_session]
-command = "/usr/share/atol-greeter/session.sh"
+command = "/usr/share/rice-greeter/session.sh"
 user = "greeter"

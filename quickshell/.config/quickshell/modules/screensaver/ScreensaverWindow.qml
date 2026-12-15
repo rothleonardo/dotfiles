@@ -6,7 +6,7 @@ import qs.config
 import qs.services
 import "../../services/ScreensaverLogic.js" as Logic
 
-// Black screen where the Atol mark and name, the time and the date are
+// Black screen where the Rice mark and name, the time and the date are
 // assembled out of characters, one random effect after another, as Omarchy's
 // screensaver does. Each time they land somewhere else, so nothing stays long
 // enough to burn in, and nothing is redrawn while they rest.
@@ -22,7 +22,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-    WlrLayershell.namespace: "atol-screensaver"
+    WlrLayershell.namespace: "rice-screensaver"
     color: "black"
 
     // The accents of a light theme are too dark for a black screen.
@@ -81,7 +81,7 @@ PanelWindow {
         readonly property int cols: cellWidth > 0 ? Math.floor(width / cellWidth) : 0
         readonly property int rows: cellHeight > 0 ? Math.floor(height / cellHeight) : 0
 
-        readonly property var picture: art.text() ? Logic.compose(art.text(), "atol shell", Time.time, Time.dateLong) : null
+        readonly property var picture: Logic.compose("", "", Time.time, Time.dateLong)
 
         // The cycle: an effect assembles the picture, it rests, the next one
         // starts from a black screen.
@@ -112,12 +112,6 @@ PanelWindow {
         // The minute changed while the picture is resting.
         onPictureChanged: if (resting)
             draw(1)
-
-        FileView {
-            id: art
-            path: Quickshell.shellDir + "/assets/atol-ascii.txt"
-            blockLoading: true
-        }
 
         Timer {
             interval: 33

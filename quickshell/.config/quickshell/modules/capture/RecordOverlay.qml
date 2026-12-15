@@ -26,7 +26,7 @@ PanelWindow {
     implicitHeight: Appearance.island.pillHeight
     color: "transparent"
 
-    WlrLayershell.namespace: "atol-record"
+    WlrLayershell.namespace: "rice-record"
     WlrLayershell.layer: WlrLayer.Overlay
 
     Rectangle {

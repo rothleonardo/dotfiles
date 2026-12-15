@@ -1,13 +1,13 @@
 #!/bin/sh
-# Installs Atol on an Arch system that already boots, with a user in sudoers
+# Installs Rice on an Arch system that already boots, with a user in sudoers
 # and a network connection (what archinstall leaves behind).
 #
 #   sh install.sh             asks before each optional piece
 #   sh install.sh --dry-run   only shows what it would do
 #
 # Running it again is safe. Files it would replace are moved to
-# ~/.local/state/atol/install-backup/<date>/, never deleted.
-# Test hook: ATOL_ARCH_RELEASE (file that marks an Arch system).
+# ~/.local/state/rice/install-backup/<date>/, never deleted.
+# Test hook: RICE_ARCH_RELEASE (file that marks an Arch system).
 set -eu
 repo=$(cd "$(dirname "$0")" && pwd)
 dry=
@@ -41,7 +41,7 @@ ask() {
 names() { sed 's/#.*//' "$repo/packages/$1" | awk 'NF { print $1 }'; }
 
 [ "$(id -u)" != 0 ] || die "Run it as your own user, not with sudo."
-[ -f "${ATOL_ARCH_RELEASE:-/etc/arch-release}" ] || die "This installer is for Arch Linux."
+[ -f "${RICE_ARCH_RELEASE:-/etc/arch-release}" ] || die "This installer is for Arch Linux."
 has pacman && has sudo || die "pacman and sudo are required."
 [ -n "$dry" ] || mkdir -p "$HOME/.config"
 
@@ -53,7 +53,7 @@ run sudo pacman -Syu --needed $(names core.txt) $(names cli.txt)
 step "Optional features"
 # AUR entries are left out, and the two that have their own question below.
 optional=$(grep -v '(AUR\|from the AUR' "$repo/packages/optional.txt" |
-    sed 's/#.*//' | awk 'NF && $1 != "greetd" && $1 != "plymouth" { print $1 }')
+    sed 's/#.*//' | awk 'NF && $1 != "greetd" { print $1 }')
 echo "$optional" | tr '\n' ' '
 echo
 if ask "Install them (screen recording, OCR, firewall, Neovim servers...)?" y; then
@@ -92,18 +92,18 @@ if ask "Install Obsidian and VS Code (with its settings and extensions)?" y; the
 fi
 
 step "Settings files"
-packages="bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell atol ripgrep tealdeer git lazygit tmux nvim"
+packages="bat btop cava fastfetch fd fish fontconfig fzf gtk hypr kitty matugen qt quickshell rice ripgrep tealdeer git lazygit tmux nvim"
 [ -z "$vscode" ] || packages="$packages vscode"
 # These folders also receive files that are not part of the repository, so
 # they must be real folders: stow would otherwise link the whole folder.
-for folder in .config/atol .config/btop .config/cava .config/kitty \
+for folder in .config/rice .config/btop .config/cava .config/kitty \
     .config/fish/conf.d .config/fish/functions .config/fish/completions \
     .config/Code/User .local/bin .local/share/icons .local/state; do
     [ -n "$dry" ] || mkdir -p "$HOME/$folder"
 done
 # Whatever is in the way (Hyprland, fish and kitty write defaults of their
 # own) is moved aside.
-backup=$HOME/.local/state/atol/install-backup/$(date +%Y-%m-%d_%H-%M-%S)
+backup=$HOME/.local/state/rice/install-backup/$(date +%Y-%m-%d_%H-%M-%S)
 for package in $packages; do
     (cd "$repo/$package" && find . ! -type d) | while IFS= read -r file; do
         file=${file#./}
@@ -155,9 +155,9 @@ if ask "Use fish as the login shell?" y; then
     run sudo chsh -s /usr/bin/fish "$user"
 fi
 current=$(cat /etc/hostname 2>/dev/null || :)
-printf 'Machine name [atol] ("-" keeps "%s"): ' "$current"
+printf 'Machine name [rice] ("-" keeps "%s"): ' "$current"
 if read -r name; then
-    name=${name:-atol}
+    name=${name:-rice}
     case $name in
     - | "$current") ;;
     -* | *[!a-zA-Z0-9-]*) echo "Letters, digits and hyphens only: name unchanged." ;;
@@ -175,22 +175,18 @@ sh "$repo/tools/system-tweaks.sh" || :
 if ask "Apply these changes under /etc?" y; then
     run sudo sh "$repo/tools/system-tweaks.sh" --apply || failed "system tweaks"
 fi
-if ask "Install the Atol login screen (greetd)?" y; then
+if ask "Install the Rice login screen (greetd)?" y; then
     { run sudo pacman -S --needed greetd &&
         run sudo sh "$repo/tools/install-greeter.sh" --enable; } || failed "login screen"
 fi
-# The two below only know a boot through a unified kernel image.
+# The one below only knows a boot through a unified kernel image.
 if [ -n "$dry" ] || sudo test -f /boot/EFI/Linux/arch-linux.efi; then
-    if ask "Show the Atol boot splash (Plymouth)?" y; then
-        { run sudo pacman -S --needed plymouth &&
-            run sudo sh "$repo/tools/install-plymouth.sh"; } || failed "boot splash"
-    fi
     if ask "Add the LTS kernel as a backup entry in the boot menu?" y; then
         { run sudo pacman -S --needed linux-lts linux-lts-headers &&
             run sudo sh "$repo/tools/backup-kernel.sh"; } || failed "backup kernel"
     fi
 else
-    echo "No unified kernel image: boot splash and backup kernel skipped."
+    echo "No unified kernel image: backup kernel skipped."
 fi
 
 step "Done"

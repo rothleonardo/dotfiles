@@ -64,7 +64,7 @@ function quote(word) {
 // messages off the console; they stay readable in the log file.
 function launchCommand(user, session) {
     return [user.shell, "-l", "-c", quote("exec " + session.exec),
-        ">\"${XDG_RUNTIME_DIR:-/tmp}/atol-session.log\"", "2>&1"];
+        ">\"${XDG_RUNTIME_DIR:-/tmp}/rice-session.log\"", "2>&1"];
 }
 
 function launchEnvironment(session) {

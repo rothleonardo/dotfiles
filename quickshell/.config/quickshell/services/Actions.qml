@@ -46,7 +46,7 @@ Singleton {
             call: () => BluetoothStatus.toggle()
         }),
         _row("displays", I18n.tr("Display mode"), "projetor monitor espelhar estender mirror", "\u{f0379}", _ipc("displays", "popup")),
-        _row("pop", I18n.tr("Pop window out (floating, pinned)"), "janela flutuar fixar pin float", "\u{f05b2}", ["hyprctl", "eval", "atol_pop_window()"]),
+        _row("pop", I18n.tr("Pop window out (floating, pinned)"), "janela flutuar fixar pin float", "\u{f05b2}", ["hyprctl", "eval", "rice_pop_window()"]),
         _row("convert-picture", I18n.tr("Convert the latest screenshot to JPG"), "converter imagem transcode compartilhar", "\u{f04e6}", _script("transcode.sh", "--latest", "picture", "jpg", "medium")),
         _row("convert-gif", I18n.tr("Convert the latest recording to GIF"), "converter video transcode", "\u{f04e6}", _script("transcode.sh", "--latest", "video", "gif", "720p")),
         _row("convert-mp4", I18n.tr("Shrink the latest recording (MP4 720p)"), "converter video comprimir transcode", "\u{f04e6}", _script("transcode.sh", "--latest", "video", "mp4", "720p")),

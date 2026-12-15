@@ -32,8 +32,8 @@ hl.window_rule({
 -- Quickshell settings window: floating and centered. Its size comes from
 -- Appearance.settings in the shell config (the window asks for it).
 hl.window_rule({
-    name   = "atol-settings",
-    match  = { title = "^Atol Settings$" },
+    name   = "rice-settings",
+    match  = { title = "^Rice Settings$" },
     float  = true,
     center = true,
 })
@@ -54,8 +54,8 @@ hl.window_rule({
 -- floating window in the bottom right corner, on every workspace, that never
 -- takes the keyboard.
 hl.window_rule({
-    name             = "atol-webcam",
-    match            = { class = "^atol-webcam$" },
+    name             = "rice-webcam",
+    match            = { class = "^rice-webcam$" },
     float            = true,
     pin              = true,
     no_initial_focus = true,
@@ -85,7 +85,7 @@ hl.window_rule({
 -- Small utility apps float and center at the size they ask for.
 hl.window_rule({
     name   = "utility-apps",
-    match  = { class = "^(atolcalc|org\\.pulseaudio\\.pavucontrol|pavucontrol|\\.?blueman-manager(-wrapped)?|nm-connection-editor|org\\.gnome\\.Calculator|qalculate-gtk|org\\.gnome\\.NautilusPreviewer)$" },
+    match  = { class = "^(ricecalc|org\\.pulseaudio\\.pavucontrol|pavucontrol|\\.?blueman-manager(-wrapped)?|nm-connection-editor|org\\.gnome\\.Calculator|qalculate-gtk|org\\.gnome\\.NautilusPreviewer)$" },
     float  = true,
     center = true,
 })

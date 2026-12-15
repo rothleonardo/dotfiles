@@ -6,17 +6,17 @@
 #   reminder.sh show      the pending ones, in a notification
 #   reminder.sh clear
 #
-# One file per pending reminder in $XDG_RUNTIME_DIR/atol-reminders (the time,
+# One file per pending reminder in $XDG_RUNTIME_DIR/rice-reminders (the time,
 # then the message); the timer unit has the same name.
 . "${0%/*}/i18n.sh"
 
-dir=${XDG_RUNTIME_DIR:-/tmp}/atol-reminders
+dir=${XDG_RUNTIME_DIR:-/tmp}/rice-reminders
 say() { notify-send -a Reminder "$@"; }
 
 case ${1:-} in
 list)
     now=$(date +%s)
-    for file in "$dir"/atol-reminder-*; do
+    for file in "$dir"/rice-reminder-*; do
         [[ -f $file ]] || continue
         { read -r at; IFS= read -r message; } <"$file"
         # Past and gone (a reboot, a stopped timer).
@@ -32,7 +32,7 @@ show)
     say "$(_t "Reminders")" "${body:-$(_t "Nothing pending")}"
     ;;
 clear)
-    for file in "$dir"/atol-reminder-*; do
+    for file in "$dir"/rice-reminder-*; do
         [[ -f $file ]] || continue
         systemctl --user stop "${file##*/}.timer" 2>/dev/null
         unlink -- "$file"
@@ -49,7 +49,7 @@ clear)
     message=${*:-$(_t "%1 minutes are up" "$minutes")}
     message=${message//$'\n'/ }
     mkdir -p "$dir" || exit 1
-    unit=atol-reminder-$(date +%s%N)
+    unit=rice-reminder-$(date +%s%N)
     file=$dir/$unit
     at=$(($(date +%s) + minutes * 60))
     printf '%s\n%s\n' "$at" "$message" >"$file"

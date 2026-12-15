@@ -22,8 +22,8 @@ die() { echo "$1" >&2; exit 1; }
 
 case ${1:-} in
 --undo)
-    [ -f "$preset.atol-orig" ] || die "Nothing to undo."
-    cp "$preset.atol-orig" "$preset"
+    [ -f "$preset.rice-orig" ] || die "Nothing to undo."
+    cp "$preset.rice-orig" "$preset"
     rm -f "$uki"
     mkinitcpio -p linux-lts
     exit 0
@@ -33,7 +33,7 @@ case ${1:-} in
 esac
 
 # The first run keeps the original; later runs must not overwrite it.
-[ -f "$preset.atol-orig" ] || cp "$preset" "$preset.atol-orig"
+[ -f "$preset.rice-orig" ] || cp "$preset" "$preset.rice-orig"
 
 cat >"$preset" <<EOF
 # mkinitcpio preset for linux-lts, written by tools/backup-kernel.sh
@@ -44,7 +44,7 @@ default_options="-S autodetect"
 EOF
 
 if ! mkinitcpio -p linux-lts; then
-    cp "$preset.atol-orig" "$preset"
+    cp "$preset.rice-orig" "$preset"
     rm -f "$uki" # a partial image must not show up in the menu
     die "mkinitcpio failed: previous preset restored."
 fi

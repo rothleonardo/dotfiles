@@ -41,7 +41,7 @@ Item {
         check("else first", G.pick(users, "name", "zed", "").name, "ana");
         check("empty list", G.pick([], "name", "a", "b"), null);
         check("wraps", [G.next(users, users[1], 1).name, G.next(users, users[0], -1).name], ["ana", "bob"]);
-        check("through the login shell", G.launchCommand(users[0], sessions[0]), ["/usr/bin/fish", "-l", "-c", "'exec /usr/bin/start-hyprland'", ">\"${XDG_RUNTIME_DIR:-/tmp}/atol-session.log\"", "2>&1"]);
+        check("through the login shell", G.launchCommand(users[0], sessions[0]), ["/usr/bin/fish", "-l", "-c", "'exec /usr/bin/start-hyprland'", ">\"${XDG_RUNTIME_DIR:-/tmp}/rice-session.log\"", "2>&1"]);
         check("quotes inside the command", G.launchCommand(users[0], { exec: "run 'a b'" })[3], "'exec run '\\''a b'\\'''");
         check("environment", G.launchEnvironment(sessions[0]), ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=hyprland", "XDG_CURRENT_DESKTOP=Hyprland"]);
         check("no desktop names", G.launchEnvironment(sessions[1]).length, 2);

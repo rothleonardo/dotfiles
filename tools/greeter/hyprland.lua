@@ -1,6 +1,6 @@
--- Hyprland config of the Atol greeter (tools/greeter/session.sh): one
+-- Hyprland config of the Rice greeter (tools/greeter/session.sh): one
 -- fullscreen Quickshell and nothing else.
-local share = os.getenv("ATOL_GREETER_SHARE") or "/usr/share/atol-greeter"
+local share = os.getenv("RICE_GREETER_SHARE") or "/usr/share/rice-greeter"
 package.path = share .. "/hypr/lua/?.lua;" .. package.path
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })

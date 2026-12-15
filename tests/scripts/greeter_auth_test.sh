@@ -40,7 +40,7 @@ ShellRoot {
                 shell.type("wrong");
                 break;
             case 1:
-                shell.type("atol");
+                shell.type("rice");
                 break;
             case 2:
                 shell.type("123456");
@@ -52,7 +52,7 @@ ShellRoot {
     }
 }
 QML
-python3 -I "$repo/tools/greeter/fake-greetd.py" "$tmp/greetd.sock" atol 123456 >"$tmp/greetd.log" &
+python3 -I "$repo/tools/greeter/fake-greetd.py" "$tmp/greetd.sock" rice 123456 >"$tmp/greetd.log" &
 server=$!
 trap 'kill "$server" 2>/dev/null; rm -rf "$tmp"' EXIT
 sleep 0.5

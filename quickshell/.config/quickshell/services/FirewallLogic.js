@@ -175,8 +175,7 @@ function parseRules(rulesText, ipv6) {
         const f = raw.map(x => x === "0.0.0.0/0" || x === "::/0" ? "any" : x);
         const open = f.length === 7 && f[6] === "in" && f[3] === "any" && f[4] === "any" && f[5] === "any";
         const spec = open ? { proto: f[1], ports: _canonical(f[2]) ?? f[2] } : null;
-        // "rice:" is the tag of rules made before 2026-12-11.
-        const own = comment.match(/^(atol|rice):([a-z0-9-]+)$/);
+        const own = comment.match(/^(rice):([a-z0-9-]+)$/);
         if (open && own && f[0] === "allow") {
             const tag = own[1], id = own[2], key = _key(spec);
             const list = mine[id] ?? (mine[id] = []);

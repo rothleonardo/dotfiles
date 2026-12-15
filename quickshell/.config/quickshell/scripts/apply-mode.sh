@@ -7,7 +7,7 @@
 #   libadwaita read these live).
 # - gtk-3.0/gtk-4.0 settings.ini: same names, for apps that read the file.
 # - qt5ct/qt6ct: icon_theme (Qt apps pick it up on their next start).
-# - Mousepad: the Atol syntax colors of the mode (assets/gtksourceview).
+# - Mousepad: the Rice syntax colors of the mode (assets/gtksourceview).
 # Idempotent: only rewrites a line whose value differs.
 
 set -u
@@ -15,7 +15,7 @@ mode=$1 gtk=$2 icons=$3
 [[ $mode == dark || $mode == light ]] || { echo "usage: $0 <dark|light> <gtk> <icons>" >&2; exit 2; }
 
 # One writer at a time: the apply-*.sh scripts rewrite the same files.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/atol-appconf.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rice-appconf.lock"
 flock 9
 
 if [[ $mode == dark ]]; then scheme=prefer-dark prefer=1; else scheme=prefer-light prefer=0; fi
@@ -53,10 +53,10 @@ done
 schema=org.xfce.mousepad.preferences.view
 if current=$(gsettings get "$schema" color-scheme 2>/dev/null); then
     case $current in
-        "'none'" | "'atol-dark'" | "'atol-light'")
+        "'none'" | "'rice-dark'" | "'rice-light'")
             styles=${XDG_DATA_HOME:-$HOME/.local/share}/gtksourceview-4/styles
-            mkdir -p "$styles" && cp -- "${0%/*}/../assets/gtksourceview/atol-$mode.xml" "$styles/" &&
-                gsettings set "$schema" color-scheme "atol-$mode"
+            mkdir -p "$styles" && cp -- "${0%/*}/../assets/gtksourceview/rice-$mode.xml" "$styles/" &&
+                gsettings set "$schema" color-scheme "rice-$mode"
             ;;
     esac
 fi

@@ -1,20 +1,20 @@
 #!/bin/sh
-# System settings taken from the Omarchy analysis (omarchy-analysis/04).
-# They live in /etc, so this is the one script of Atol that needs root,
+# Optional system settings.
+# They live in /etc, so this is the one script of Rice that needs root,
 # and nothing runs it for you.
 #
 #   sh tools/system-tweaks.sh            shows what it would change
 #   sudo sh tools/system-tweaks.sh --apply
 #   sudo sh tools/system-tweaks.sh --revert
 #
-# Everything goes into files of its own (50-atol.conf), except faillock,
+# Everything goes into files of its own (50-rice.conf), except faillock,
 # which gets a marked block. A restart makes all of it take effect.
 # Test hook: ROOT (a folder standing in for /; no systemctl, no root needed).
 set -eu
 root=${ROOT:-}
 etc=$root/etc
-mark_begin='# >>> atol system-tweaks'
-mark_end='# <<< atol system-tweaks'
+mark_begin='# >>> rice system-tweaks'
+mark_end='# <<< rice system-tweaks'
 
 case ${1:-} in
 '') mode=show ;;
@@ -50,32 +50,32 @@ file() {
     esac
 }
 
-file systemd/journald.conf.d/50-atol.conf 644 "keep at most 100 MB of logs" <<'CONF'
+file systemd/journald.conf.d/50-rice.conf 644 "keep at most 100 MB of logs" <<'CONF'
 [Journal]
 SystemMaxUse=100M
 CONF
 
-file systemd/system.conf.d/50-atol.conf 644 "a stuck service delays shutdown by 10 s, not 90" <<'CONF'
+file systemd/system.conf.d/50-rice.conf 644 "a stuck service delays shutdown by 10 s, not 90" <<'CONF'
 [Manager]
 DefaultTimeoutStopSec=10s
 CONF
 
-file systemd/user.conf.d/50-atol.conf 644 "the same for the user's services" <<'CONF'
+file systemd/user.conf.d/50-rice.conf 644 "the same for the user's services" <<'CONF'
 [Manager]
 DefaultTimeoutStopSec=10s
 CONF
 
-file systemd/logind.conf.d/50-atol.conf 644 "the screen has up to 15 s to lock before suspending" <<'CONF'
+file systemd/logind.conf.d/50-rice.conf 644 "the screen has up to 15 s to lock before suspending" <<'CONF'
 [Login]
 InhibitDelayMaxSec=15
 CONF
 
-file NetworkManager/conf.d/50-atol.conf 644 "Wi-Fi power saving off (latency spikes, dropped links)" <<'CONF'
+file NetworkManager/conf.d/50-rice.conf 644 "Wi-Fi power saving off (latency spikes, dropped links)" <<'CONF'
 [connection]
 wifi.powersave = 2
 CONF
 
-file NetworkManager/dispatcher.d/50-atol-resync-time 755 "correct the clock as soon as the network is back" <<'CONF'
+file NetworkManager/dispatcher.d/50-rice-resync-time 755 "correct the clock as soon as the network is back" <<'CONF'
 #!/bin/sh
 # systemd-timesyncd does not hear about networks brought up by NetworkManager.
 [ "$2" = up ] && [ -n "${IP4_GATEWAY:-}${IP6_GATEWAY:-}" ] &&
@@ -87,7 +87,7 @@ CONF
 # Realtek 8822CE: "failed to write TX skb" and "failed to do dpk calibration"
 # with its power saving on.
 if [ "$mode" = revert ] || [ -d "${root:-}/sys/module/rtw88_8822ce" ]; then
-    file modprobe.d/50-atol-rtw88.conf 644 "Realtek 8822CE Wi-Fi: no deep sleep (driver errors, dropped links)" <<'CONF'
+    file modprobe.d/50-rice-rtw88.conf 644 "Realtek 8822CE Wi-Fi: no deep sleep (driver errors, dropped links)" <<'CONF'
 options rtw88_core disable_lps_deep=Y
 options rtw88_pci disable_aspm=Y
 CONF
@@ -96,7 +96,7 @@ fi
 # The same card can stay dead after suspend ("Unable to change power state from
 # D3hot to D0"), so its driver is unloaded before sleeping and loaded on wake.
 if [ "$mode" = revert ] || [ -d "${root:-}/sys/module/rtw88_8822ce" ]; then
-    unit=atol-rtw88-suspend.service
+    unit=rice-rtw88-suspend.service
     if [ "$mode" = revert ] && [ -z "$root" ] && [ -e "$etc/systemd/system/$unit" ]; then
         systemctl disable "$unit"
     fi
@@ -132,7 +132,7 @@ has_pci() { # vendor device
     return 1
 }
 if [ "$mode" = revert ] || has_pci 0x14c3 0x7925 || has_pci 0x14c3 0x0717; then
-    unit=atol-mt7925-bluetooth-shutdown.service
+    unit=rice-mt7925-bluetooth-shutdown.service
     # Disabled while the file is still there, and not stopped: stopping it now
     # would unload Bluetooth under the running session.
     if [ "$mode" = revert ] && [ -z "$root" ] && [ -e "$etc/systemd/system/$unit" ]; then

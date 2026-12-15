@@ -92,7 +92,7 @@ model=$(lsblk -dno MODEL "/dev/$disk" 2>/dev/null | sed 's/^ *//; s/ *$//')
 echo "disk ${model:-$disk}"
 
 # Incompressible data, staged in RAM so that reading it costs nothing.
-pending=$(mktemp /dev/shm/atol-disk-speed-XXXXXX)
+pending=$(mktemp /dev/shm/rice-disk-speed-XXXXXX)
 exec {chunk_fd}<>"$pending"
 rm -f "$pending"
 pending=

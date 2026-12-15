@@ -102,7 +102,7 @@ Singleton {
         interval: 5000
         running: true
         onTriggered: if (!agent.isRegistered)
-            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Atol", I18n.tr("Password prompts are unavailable"), I18n.tr("Log out and in again to change system settings.")])
+            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Rice", I18n.tr("Password prompts are unavailable"), I18n.tr("Log out and in again to change system settings.")])
     }
 
     // The shown flow: errors and completion.
@@ -150,7 +150,7 @@ Singleton {
     function _answer(fifo, line) {
         const w = writerComponent.createObject(root, {
             payload: line,
-            command: ["sh", "-c", "[ -p \"$1\" ] && exec cat > \"$1\"", "atol-askpass", fifo]
+            command: ["sh", "-c", "[ -p \"$1\" ] && exec cat > \"$1\"", "rice-askpass", fifo]
         });
         w.running = true;
     }

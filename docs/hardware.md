@@ -1,6 +1,6 @@
 # Hardware específico
 
-O Atol se adapta ao que encontra. Aqui ficam as correções que dependem de uma peça específica.
+O Rice se adapta ao que encontra. Aqui ficam as correções que dependem de uma peça específica.
 
 ## Corrigidos pelo `tools/system-tweaks.sh`
 
@@ -17,15 +17,15 @@ mudaria; `sudo ... --apply` aplica e `--revert` desfaz).
 
 ### Monitores Apple (Studio Display, Pro Display XDR)
 
-Não aceitam o controle de brilho comum (DDC), então o controle do Atol não funciona neles. O
+Não aceitam o controle de brilho comum (DDC), então o controle do Rice não funciona neles. O
 pacote `asdcontrol` (AUR) controla o brilho por USB e precisa de `sudo`.
 
 ### ASUS ExpertBook B9406 e Zenbook UX5406AA
 
 O controle de brilho aceita o valor mas a tela não muda (só ligada ou apagada). O Omarchy corrige
-com o parâmetro de boot `xe.enable_dpcd_backlight=1`. No Atol ele precisa ser colocado à mão na
+com o parâmetro de boot `xe.enable_dpcd_backlight=1`. No Rice ele precisa ser colocado à mão na
 linha de comando do kernel, no GRUB (`/etc/default/grub`, depois `grub-mkconfig`).
 
 ### Leitor de digital e chave FIDO2
 
-Ainda não são configurados pelo Atol. A senha continua sendo a forma de autenticar.
+Ainda não são configurados pelo Rice. A senha continua sendo a forma de autenticar.

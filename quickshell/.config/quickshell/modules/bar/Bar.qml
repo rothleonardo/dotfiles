@@ -31,7 +31,7 @@ Scope {
             exclusiveZone: Appearance.island.gap + Appearance.island.pillHeight
             color: "transparent"
 
-            WlrLayershell.namespace: "atol-bar"
+            WlrLayershell.namespace: "rice-bar"
             WlrLayershell.layer: WlrLayer.Top
             // Take the keyboard only while open (Esc closes; the launcher types
             // into its search). OnDemand, not Exclusive: switching to Exclusive

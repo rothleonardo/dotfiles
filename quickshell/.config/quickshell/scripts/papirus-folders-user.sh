@@ -4,13 +4,13 @@
 #   papirus-folders-user.sh <dark color> <light color>
 #
 # Writes two small icon themes in ~/.local/share/icons:
-#   Papirus-Atol-Dark   inherits Papirus-Dark,  folders in <dark color>
-#   Papirus-Atol-Light  inherits Papirus-Light, folders in <light color>
+#   Papirus-Rice-Dark   inherits Papirus-Dark,  folders in <dark color>
+#   Papirus-Rice-Light  inherits Papirus-Light, folders in <light color>
 # Each holds only links: for every folder and user-dir icon of the color
 # (folder-<color>[-*].svg, user-<color>[-*].svg), a link with the color left
 # out of the name (folder.svg, folder-documents.svg, user-home.svg), the same
 # renaming papirus-folders does, but outside /usr/share. The shell applies
-# Papirus-Atol-<Mode> when the icon theme is Papirus (Look.iconThemeFor).
+# Papirus-Rice-<Mode> when the icon theme is Papirus (Look.iconThemeFor).
 # Idempotent: a theme whose color did not change is left as is.
 
 set -eu
@@ -24,7 +24,7 @@ dest_root=${XDG_DATA_HOME:-$HOME/.local/share}/icons
 
 build() {
     local mode=$1 color=$2
-    local parent=Papirus-$mode dest=$dest_root/Papirus-Atol-$mode
+    local parent=Papirus-$mode dest=$dest_root/Papirus-Rice-$mode
     local stamp=$dest/.color
     [[ -f $stamp && $(<"$stamp") == "$color" && -f $dest/index.theme ]] && return 0
     [[ -f $src_root/Papirus/48x48/places/folder-$color.svg ]] || {
@@ -33,7 +33,7 @@ build() {
     }
 
     local tmp
-    tmp=$(mktemp -d "$dest_root/.Papirus-Atol-$mode.XXXXXX")
+    tmp=$(mktemp -d "$dest_root/.Papirus-Rice-$mode.XXXXXX")
     local -a dirs=()
     local size_dir size places file name
     for size_dir in "$src_root/$parent"/*/; do
@@ -53,7 +53,7 @@ build() {
     done
 
     {
-        printf '[Icon Theme]\nName=Papirus Atol %s\nComment=Papirus %s with %s folders (Atol Shell)\n' "$mode" "$mode" "$color"
+        printf '[Icon Theme]\nName=Papirus Rice %s\nComment=Papirus %s with %s folders (Rice Shell)\n' "$mode" "$mode" "$color"
         printf 'Inherits=%s\nHidden=true\n' "$parent"
         printf 'Directories=%s\n' "$(IFS=,; echo "${dirs[*]}")"
         # Each directory's section (Size, Scale, Context, Type) from Papirus.

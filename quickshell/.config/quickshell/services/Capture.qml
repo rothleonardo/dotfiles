@@ -92,7 +92,7 @@ Singleton {
         if (job === "record")
             needed.push("gpu-screen-recorder:gpu-screen-recorder");
         _cancelled = false;
-        frozenDir = Quickshell.env("XDG_RUNTIME_DIR") + "/atol-capture/" + Date.now();
+        frozenDir = Quickshell.env("XDG_RUNTIME_DIR") + "/rice-capture/" + Date.now();
         freezer.command = ["sh", "-c", freezer.script, "sh", frozenDir, needed.join(" "), Quickshell.screens.map(s => s.name).join(" ")];
         freezer.running = true;
     }
@@ -196,7 +196,7 @@ Singleton {
         id: webcam
         // A camera that drops off the USB bus may come back under another
         // /dev/video number, so a missing device falls back to the by-id path.
-        command: ["sh", "-c", 'd=$1; shift; [ -e "$d" ] || for d in /dev/v4l/by-id/*-video-index0; do break; done; exec mpv "av://v4l2:$d" "$@"', "sh", root.value("webcamDevice"), "--profile=low-latency", "--untimed", "--no-audio", "--no-osc", "--no-input-default-bindings", "--really-quiet", "--wayland-app-id=atol-webcam", "--title=atol-webcam", "--autofit=320", "--vf=hflip"]
+        command: ["sh", "-c", 'd=$1; shift; [ -e "$d" ] || for d in /dev/v4l/by-id/*-video-index0; do break; done; exec mpv "av://v4l2:$d" "$@"', "sh", root.value("webcamDevice"), "--profile=low-latency", "--untimed", "--no-audio", "--no-osc", "--no-input-default-bindings", "--really-quiet", "--wayland-app-id=rice-webcam", "--title=rice-webcam", "--autofit=320", "--vf=hflip"]
         onStarted: root._webcamStarted = Date.now()
         // mpv quits when the camera disconnects (a USB reset is enough), so it
         // is opened again while the recording goes on. A camera that keeps
@@ -356,7 +356,7 @@ Singleton {
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.config/atol/defaults/capture.json"
+        path: Quickshell.env("HOME") + "/.config/rice/defaults/capture.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

@@ -1,9 +1,9 @@
-# Atalhos do Atol
+# Atalhos do Rice
 
 Mapa de todos os atalhos padrão (119 binds). Fonte: `hypr/.config/hypr/lua/config/binds.lua`.
 `SUPER` é a tecla Windows. **SUPER+K** mostra na tela os atalhos em uso, já com as suas trocas.
 Os editáveis mudam em Configurações > Atalhos; as trocas ficam em
-`~/.config/atol/settings/shortcuts.json`.
+`~/.config/rice/settings/shortcuts.json`.
 
 ## Apps
 

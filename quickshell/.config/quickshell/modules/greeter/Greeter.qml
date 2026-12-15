@@ -11,15 +11,15 @@ import "GreeterLogic.js" as Logic
 // per monitor. Installed by tools/install-greeter.sh; see
 // design/references/greeter/brief.md.
 //
-// ATOL_GREETER_PREVIEW=1 shows it in a normal window (tools/greeter/preview.sh).
+// RICE_GREETER_PREVIEW=1 shows it in a normal window (tools/greeter/preview.sh).
 Scope {
     id: root
 
-    readonly property string dataDir: Quickshell.env("ATOL_GREETER_DIR") || "/var/cache/atol-greeter"
-    readonly property string statePath: Quickshell.env("ATOL_GREETER_STATE") || "/var/lib/atol-greeter/state.json"
-    readonly property string wallpaperDir: Quickshell.env("ATOL_GREETER_WALLPAPERS") || (Quickshell.env("ATOL_GREETER_SHARE") || "/usr/share/atol-greeter") + "/atol/wallpapers"
-    readonly property string defaultWallpaper: "file://" + wallpaperDir + "/atol-" + Theme.mode + ".jpg"
-    readonly property bool preview: Quickshell.env("ATOL_GREETER_PREVIEW") === "1"
+    readonly property string dataDir: Quickshell.env("RICE_GREETER_DIR") || "/var/cache/rice-greeter"
+    readonly property string statePath: Quickshell.env("RICE_GREETER_STATE") || "/var/lib/rice-greeter/state.json"
+    readonly property string wallpaperDir: Quickshell.env("RICE_GREETER_WALLPAPERS") || (Quickshell.env("RICE_GREETER_SHARE") || "/usr/share/rice-greeter") + "/rice/wallpapers"
+    readonly property string defaultWallpaper: "file://" + wallpaperDir + "/rice-" + Theme.mode + ".jpg"
+    readonly property bool preview: Quickshell.env("RICE_GREETER_PREVIEW") === "1"
 
     property var users: []
     property var sessions: []
@@ -194,7 +194,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-            WlrLayershell.namespace: "atol-greeter"
+            WlrLayershell.namespace: "rice-greeter"
 
             GreeterSurface {
                 anchors.fill: parent
@@ -207,7 +207,7 @@ Scope {
         active: root.preview
 
         FloatingWindow {
-            title: "Atol Greeter preview"
+            title: "Rice Greeter preview"
             implicitWidth: 1366
             implicitHeight: 768
             color: "black"

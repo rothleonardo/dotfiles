@@ -5,8 +5,8 @@ import qs.components
 import qs.config
 import qs.services
 
-// Settings center: a real floating window (title "Atol Settings"; the
-// Hyprland window rule `atol-settings` floats and centers it at the size
+// Settings center: a real floating window (title "Rice Settings"; the
+// Hyprland window rule `rice-settings` floats and centers it at the size
 // from Appearance.settings, and blurs behind the translucent fill). Loaded
 // only while open.
 //
@@ -218,7 +218,7 @@ Scope {
         FloatingWindow {
             id: window
 
-            title: "Atol Settings"
+            title: "Rice Settings"
             implicitWidth: Appearance.settings.width
             implicitHeight: Appearance.settings.height
             minimumSize: Qt.size(720, 480)

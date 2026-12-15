@@ -12,8 +12,8 @@ mkdir -p "$dir/etc/security"
 printf '# deny = 3\nsilent\n' >"$faillock"
 cp "$faillock" "$dir/original"
 
-realtek=$dir/etc/modprobe.d/50-atol-rtw88.conf
-sleeper=$dir/etc/systemd/system/atol-rtw88-suspend.service
+realtek=$dir/etc/modprobe.d/50-rice-rtw88.conf
+sleeper=$dir/etc/systemd/system/rice-rtw88-suspend.service
 ROOT=$dir sh "$script" --apply >/dev/null
 check "no Realtek card: no driver options" not test -e "$realtek"
 check "no Realtek card: no sleep service" not test -e "$sleeper"
@@ -51,9 +51,9 @@ check "show changes nothing" cmp -s "$faillock" "$dir/original"
 check "show writes no files" not test -e "$dir/etc/systemd"
 
 ROOT=$dir sh "$script" --apply >/dev/null || failures=1
-check "apply: drop-in" grep -q '^SystemMaxUse=100M$' "$dir/etc/systemd/journald.conf.d/50-atol.conf"
-check "apply: dispatcher runs" test -x "$dir/etc/NetworkManager/dispatcher.d/50-atol-resync-time"
-check "apply: dispatcher is valid sh" sh -n "$dir/etc/NetworkManager/dispatcher.d/50-atol-resync-time"
+check "apply: drop-in" grep -q '^SystemMaxUse=100M$' "$dir/etc/systemd/journald.conf.d/50-rice.conf"
+check "apply: dispatcher runs" test -x "$dir/etc/NetworkManager/dispatcher.d/50-rice-resync-time"
+check "apply: dispatcher is valid sh" sh -n "$dir/etc/NetworkManager/dispatcher.d/50-rice-resync-time"
 check "apply: faillock" grep -q '^deny = 10$' "$faillock"
 check "apply: faillock keeps what was there" grep -q '^silent$' "$faillock"
 
@@ -62,7 +62,7 @@ check "apply twice: one block" test "$(grep -c '^deny = 10$' "$faillock")" = 1
 
 ROOT=$dir sh "$script" --revert >/dev/null || failures=1
 check "revert: faillock as before" cmp -s "$faillock" "$dir/original"
-check "revert: drop-ins gone" not test -e "$dir/etc/systemd/journald.conf.d/50-atol.conf"
+check "revert: drop-ins gone" not test -e "$dir/etc/systemd/journald.conf.d/50-rice.conf"
 mkdir -p "$dir/etc/bluetooth"
 bluez=$dir/etc/bluetooth/main.conf
 printf '[General]\n#Privacy = off\n\n[BR]\n' >"$bluez"
@@ -78,7 +78,7 @@ ROOT=$dir sh "$script" --apply >/dev/null || failures=1
 check "bluetooth: a chosen value stays" not grep -q '^Privacy = device$' "$bluez"
 ROOT=$dir sh "$script" --revert >/dev/null || failures=1
 
-unit=$dir/etc/systemd/system/atol-mt7925-bluetooth-shutdown.service
+unit=$dir/etc/systemd/system/rice-mt7925-bluetooth-shutdown.service
 ROOT=$dir sh "$script" --apply >/dev/null || failures=1
 check "no MT7925: no service" not test -e "$unit"
 mkdir -p "$dir/sys/bus/pci/devices/0000:01:00.0"

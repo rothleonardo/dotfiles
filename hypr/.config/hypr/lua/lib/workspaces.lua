@@ -29,7 +29,7 @@ local M = { slots = SLOTS }
 local function state_dir()
     local base = os.getenv("XDG_STATE_HOME")
     if not base or base == "" then base = (os.getenv("HOME") or "") .. "/.local/state" end
-    return base .. "/atol/monitors"
+    return base .. "/rice/monitors"
 end
 
 function M.enabled()

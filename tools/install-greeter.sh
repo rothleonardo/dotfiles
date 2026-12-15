@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the Atol login screen (greetd). Run with sudo from the repo.
+# Installs the Rice login screen (greetd). Run with sudo from the repo.
 #
 #   sudo sh tools/install-greeter.sh             install or update the files
 #   sudo sh tools/install-greeter.sh --enable    ... and use it from next boot
@@ -8,15 +8,15 @@
 # Run it again after updating the shell: the greeter uses its own copy.
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
-share=/usr/share/atol-greeter
+share=/usr/share/rice-greeter
 
 # The code the greeter runs: a copy of the shell, themes and Hyprland Lua.
 stage() { # destination (must not exist)
-    mkdir -p "$1/atol" "$1/hypr"
+    mkdir -p "$1/rice" "$1/hypr"
     shell=$repo/quickshell/.config/quickshell
     cp -rL "$shell/greeter.qml" "$shell/assets" "$shell/components" "$shell/config" "$shell/i18n" \
         "$shell/modules" "$shell/scripts" "$shell/services" "$1/"
-    cp -rL "$repo/atol/.config/atol/defaults" "$repo/atol/.config/atol/themes" "$repo/atol/.config/atol/wallpapers" "$1/atol/"
+    cp -rL "$repo/rice/.config/rice/defaults" "$repo/rice/.config/rice/themes" "$repo/rice/.config/rice/wallpapers" "$1/rice/"
     cp -rL "$repo/hypr/.config/hypr/lua" "$1/hypr/"
     cp "$repo/tools/greeter/session.sh" "$repo/tools/greeter/hyprland.lua" "$1/"
     chmod -R u=rwX,go=rX "$1"
@@ -58,9 +58,9 @@ chown -R root:root "$share.new"
 rm -rf "$share"
 mv "$share.new" "$share"
 
-install -d -m 755 /var/cache/atol-greeter
-install -d -m 755 -o "$user" -g "$(id -gn "$user")" "/var/cache/atol-greeter/$user"
-install -d -m 755 -o greeter -g greeter /var/lib/atol-greeter
+install -d -m 755 /var/cache/rice-greeter
+install -d -m 755 -o "$user" -g "$(id -gn "$user")" "/var/cache/rice-greeter/$user"
+install -d -m 755 -o greeter -g greeter /var/lib/rice-greeter
 
 mkdir -p /etc/greetd
 if [ -f /etc/greetd/config.toml ] && [ ! -f /etc/greetd/config.toml.orig ]; then

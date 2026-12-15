@@ -24,7 +24,7 @@ setup() { rm -rf "$dir/home" "$dir/calls"; mkdir -p "$dir/home"; }
 install() {
     answers=$1
     shift
-    printf "$answers" | env HOME="$dir/home" ATOL_ARCH_RELEASE="$dir/arch" PATH="$dir/bin:$PATH" \
+    printf "$answers" | env HOME="$dir/home" RICE_ARCH_RELEASE="$dir/arch" PATH="$dir/bin:$PATH" \
         sh "$repo/install.sh" "$@" >"$dir/out" 2>&1
 }
 home=$dir/home
@@ -47,9 +47,9 @@ check "packages with a full upgrade" called "^sudo pacman -Syu --needed hyprland
 check "services enabled" called "^sudo systemctl enable NetworkManager.service"
 check "shell linked" ours .config/quickshell/shell.qml quickshell
 check "existing file replaced" ours .config/kitty/kitty.conf kitty
-check "existing file kept in backup" sh -c "grep -qx mine '$home'/.local/state/atol/install-backup/*/.config/kitty/kitty.conf"
-check "file inside a linked folder moved" sh -c "grep -qx theirs '$home'/.local/state/atol/install-backup/*/.config/hypr/hyprland.lua"
-for folder in .config .config/atol .config/kitty .config/fish/conf.d .local .local/bin .local/state; do
+check "existing file kept in backup" sh -c "grep -qx mine '$home'/.local/state/rice/install-backup/*/.config/kitty/kitty.conf"
+check "file inside a linked folder moved" sh -c "grep -qx theirs '$home'/.local/state/rice/install-backup/*/.config/hypr/hyprland.lua"
+for folder in .config .config/rice .config/kitty .config/fish/conf.d .local .local/bin .local/state; do
     check "real folder: $folder" not test -L "$home/$folder"
 done
 check "refused: no VS Code settings" not test -e "$home/.config/Code/User/settings.json"
