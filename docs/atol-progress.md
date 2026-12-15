@@ -548,6 +548,12 @@ Decisions: `design/references/plymouth/brief.md`.
   which reuses the geometry of `tools/gen-plymouth.py`. The script paints it with the accent.
   `logo.txt` is a braille raster of `assets/logo/atol-symbol-small.svg`.
 
+## Fastfetch text art (2026-12-14)
+
+The animated kitty image was replaced by a braille raster (9 rows) of `assets/logo/atol-symbol.svg` in `fastfetch/.config/fastfetch/logo.txt`,
+beside a pfetch-style list (user@host, os, host, kernel, uptime, pkgs, memory), in every terminal.
+`orbit.bin` and `tools/gen-fetch-art.py` are no longer used.
+
 ## Omarchy parity, Settings overhaul and rename to Atol (2026-12-11)
 
 Details of the overnight part: `omarchy-analysis/REPORT-2026-12-11.md`.
